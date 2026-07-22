@@ -2,12 +2,17 @@
 
 export const DICE_MIN = 0;
 export const DICE_MAX = 3;
-export const ROUND_SECONDS = 60;
+export const ROUND_SECONDS_MIN = 30;
+export const ROUND_SECONDS_MAX = 60;
 
 export type DicePair = [number, number];
 
 export function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+export function randomRoundSeconds(): number {
+  return randomInt(ROUND_SECONDS_MIN, ROUND_SECONDS_MAX);
 }
 
 export function rollDie(): number {
@@ -35,11 +40,4 @@ export function pickRandomCategory<T>(categories: readonly T[], exclude?: T): T 
     next = categories[randomInt(0, categories.length - 1)];
   }
   return next;
-}
-
-export function formatTime(totalSeconds: number): string {
-  const clamped = Math.max(0, totalSeconds);
-  const minutes = Math.floor(clamped / 60);
-  const seconds = clamped % 60;
-  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }

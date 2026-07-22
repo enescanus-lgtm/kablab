@@ -7,8 +7,10 @@ Türkçe kategori partisi oyunu. Zar at, kategoriyi gör, süre içinde o kadar 
 1. Oyuncu sayısı ve isimleri seç
 2. **Kategoriye dokun** → yeni kategori
 3. **Zarlara dokun** → iki zar (0–3), toplam = söylemen gereken sayı
-4. **Bombaya dokun** → 60 sn fitil (durdurulamaz)
-5. Patlayınca **KABLAB!** → kaybedene çizik ekle
+4. **Bombaya dokun** → fitil **30–60 sn** arası rastgele yanar (durdurulamaz)
+5. Patlayınca sıra kimdeyse otomatik çizik alır → **KABLAB!** → sonraki tur
+
+Örnek: Zarlar 1 + 2, kategori *Meyveler* → elma, muz, şeftali
 
 ## Geliştirme
 

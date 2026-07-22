@@ -1,12 +1,13 @@
 "use client";
 
 type BoomBubbleProps = {
+  loserName?: string | null;
   onContinue: () => void;
 };
 
 const SHARDS = Array.from({ length: 12 }, (_, i) => i * 30);
 
-export function BoomBubble({ onContinue }: BoomBubbleProps) {
+export function BoomBubble({ loserName, onContinue }: BoomBubbleProps) {
   return (
     <button
       type="button"
@@ -41,13 +42,19 @@ export function BoomBubble({ onContinue }: BoomBubbleProps) {
             <p className="font-display text-[clamp(3rem,15vw,6.5rem)] font-bold leading-none tracking-tight text-[var(--ink)] drop-shadow-[3px_4px_0_var(--gold)]">
               KABLAB!
             </p>
-            <p className="mt-2 text-[10px] font-extrabold uppercase tracking-[0.25em] text-[var(--coral)] sm:mt-3 sm:text-sm">
-              Boom · Patladı · Süre bitti
-            </p>
+            {loserName ? (
+              <p className="mt-3 font-display text-xl font-bold text-[var(--coral)] sm:text-2xl">
+                {loserName} kaybetti!
+              </p>
+            ) : (
+              <p className="mt-2 text-[10px] font-extrabold uppercase tracking-[0.25em] text-[var(--coral)] sm:mt-3 sm:text-sm">
+                Boom · Patladı
+              </p>
+            )}
           </div>
         </div>
         <p className="mt-6 text-center text-sm font-bold text-white/85">
-          Dokun → kaybedeni seç
+          Çizik eklendi · dokunarak devam
         </p>
       </div>
     </button>

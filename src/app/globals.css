@@ -152,12 +152,23 @@ body::before {
 @keyframes fuse-spark {
   0%,
   100% {
-    transform: scale(1);
+    transform: scale(1) rotate(-6deg);
     opacity: 1;
   }
   50% {
-    transform: scale(1.35);
-    opacity: 0.85;
+    transform: scale(1.25) rotate(8deg);
+    opacity: 0.9;
+  }
+}
+
+@keyframes spark-particle {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -14px) scale(0.3);
   }
 }
 
@@ -212,8 +223,17 @@ body::before {
 }
 
 .animate-fuse-spark {
-  animation: fuse-spark 0.35s ease-in-out infinite;
+  animation: fuse-spark 0.28s ease-in-out infinite;
+  transform-box: fill-box;
   transform-origin: center;
+}
+
+.animate-spark-particle {
+  animation: spark-particle 0.55s ease-out infinite;
+}
+
+.animate-spark-particle-delay {
+  animation: spark-particle 0.55s ease-out 0.2s infinite;
 }
 
 .animate-boom-pop {

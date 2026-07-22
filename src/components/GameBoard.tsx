@@ -4,7 +4,6 @@ import { Bomb } from "@/components/Bomb";
 import { BoomBubble } from "@/components/BoomBubble";
 import { Die } from "@/components/Die";
 import { SetupScreen } from "@/components/SetupScreen";
-import { TallyScreen } from "@/components/TallyScreen";
 import { useKablabGame } from "@/shared/useKablabGame";
 
 export function GameBoard() {
@@ -20,44 +19,49 @@ export function GameBoard() {
     );
   }
 
-  if (game.screen === "tally") {
-    return (
-      <TallyScreen
-        players={game.players}
-        onAssignLoss={game.assignLoss}
-        onBackToSetup={game.backToSetup}
-      />
-    );
-  }
-
   const canLightBomb =
     game.hasRolled && !game.isRolling && (game.targetCount ?? 0) > 0;
   const isRunning = game.phase === "running";
 
   return (
     <>
-      {game.screen === "boom" && <BoomBubble onContinue={game.goToTally} />}
+      {game.screen === "boom" && (
+        <BoomBubble
+          loserName={game.lastLoser?.name}
+          onContinue={game.continueAfterBoom}
+        />
+      )}
 
       <main className="relative mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-3 py-5 sm:px-6 sm:py-8">
-        <header className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-start sm:justify-between">
-          <div className="text-center sm:text-left">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--cream)] drop-shadow-[2px_3px_0_rgba(0,0,0,0.35)] sm:text-5xl">
-              KABLAB
-            </h1>
-            <p className="mt-1 text-xs font-semibold text-[var(--cream)]/75 sm:text-sm">
-              Dokunarak oyna
-            </p>
+        <header className="mb-4 flex flex-col gap-3 sm:mb-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--cream)] drop-shadow-[2px_3px_0_rgba(0,0,0,0.35)] sm:text-5xl">
+                KABLAB
+              </h1>
+              <p className="mt-1 text-xs font-semibold text-[var(--cream)]/75 sm:text-sm">
+                Dokunarak oyna
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={game.backToSetup}
+              className="rounded-full border-2 border-[var(--cream)]/40 px-3 py-1 text-xs font-bold text-[var(--cream)]/70 hover:bg-white/10"
+            >
+              Yeni oyun
+            </button>
           </div>
-          <div className="flex flex-wrap justify-center gap-1.5 sm:max-w-[60%] sm:justify-end">
+
+          <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
             {game.players.map((player, index) => {
               const isActive = isRunning && index === game.activePlayerIndex;
               return (
                 <span
                   key={player.id}
                   className={[
-                    "rounded-full border-2 border-[var(--ink)] px-2 py-0.5 text-[10px] font-extrabold sm:px-2.5 sm:text-xs",
+                    "rounded-2xl border-[3px] border-[var(--ink)] px-3 py-2 text-sm font-extrabold sm:px-4 sm:py-2.5 sm:text-base",
                     isActive
-                      ? "animate-pulse-glow bg-[var(--gold)] text-[var(--ink)]"
+                      ? "animate-pulse-glow scale-105 bg-[var(--gold)] text-[var(--ink)]"
                       : "bg-[var(--cream)] text-[var(--ink)]",
                   ].join(" ")}
                 >
@@ -70,9 +74,14 @@ export function GameBoard() {
         </header>
 
         {isRunning && game.activePlayer && (
-          <p className="mb-3 text-center font-display text-lg font-bold text-[var(--gold)] sm:mb-4 sm:text-2xl">
-            Sıra: {game.activePlayer.name}
-          </p>
+          <div className="mb-4 animate-bounce-in rounded-[1.5rem] border-[4px] border-[var(--ink)] bg-[var(--gold)] px-4 py-4 text-center shadow-[5px_6px_0_rgba(0,0,0,0.3)] sm:mb-5 sm:py-5">
+            <p className="text-xs font-extrabold uppercase tracking-[0.25em] text-[var(--ink)]/70 sm:text-sm">
+              Sıra
+            </p>
+            <p className="font-display mt-1 text-3xl font-bold text-[var(--ink)] sm:text-5xl">
+              {game.activePlayer.name}
+            </p>
+          </div>
         )}
 
         <button

@@ -14,65 +14,118 @@ export function Bomb({ running, disabled, onStart }: BombProps) {
       disabled={disabled || running}
       aria-label={running ? "Bomba yanıyor" : "Bombayı başlat"}
       className={[
-        "group relative mx-auto flex w-full max-w-[240px] flex-col items-center disabled:cursor-default",
+        "group relative mx-auto flex w-full max-w-[280px] flex-col items-center disabled:cursor-default",
         !running && !disabled ? "cursor-pointer" : "",
       ].join(" ")}
     >
       <div
         className={[
-          "relative flex h-36 w-36 items-center justify-center sm:h-44 sm:w-44",
+          "relative flex h-44 w-44 items-center justify-center sm:h-52 sm:w-52",
           running ? "animate-bomb-live" : "animate-bomb-idle",
           !running && !disabled
             ? "transition group-hover:scale-105 group-active:scale-95"
             : "",
         ].join(" ")}
       >
-        {/* Short curly fuse — decorative only, never shrinks with time */}
         <svg
-          className="absolute left-1/2 top-0 z-20 h-14 w-16 -translate-x-1/2 -translate-y-1 sm:h-16 sm:w-20"
-          viewBox="0 0 64 56"
-          fill="none"
+          viewBox="0 0 200 220"
+          className="h-full w-full drop-shadow-[4px_6px_0_rgba(0,0,0,0.35)]"
           aria-hidden
         >
           <path
-            d="M32 52 C32 40, 18 36, 22 24 C26 12, 40 18, 38 8"
-            stroke="#c4a574"
-            strokeWidth="4"
-            strokeLinecap="round"
+            d="M100 78 C98 58, 78 52, 82 34 C86 18, 108 24, 112 12"
             fill="none"
+            stroke="#c4a06a"
+            strokeWidth="10"
+            strokeLinecap="round"
           />
           <path
-            d="M32 52 C32 40, 18 36, 22 24 C26 12, 40 18, 38 8"
-            stroke="#8b6914"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeDasharray="3 5"
+            d="M100 78 C98 58, 78 52, 82 34 C86 18, 108 24, 112 12"
             fill="none"
-            opacity="0.7"
+            stroke="#8b6914"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeDasharray="5 7"
+            opacity="0.85"
           />
-          <g className={running ? "animate-fuse-spark" : "opacity-50"}>
-            <circle cx="38" cy="8" r="5" fill="#ff6b3d" />
-            <circle cx="38" cy="8" r="2.5" fill="#ffe566" />
+
+          <rect
+            x="90"
+            y="72"
+            width="20"
+            height="16"
+            rx="3"
+            fill="#1a1208"
+            stroke="#0a0a0a"
+            strokeWidth="2"
+          />
+
+          <circle
+            cx="100"
+            cy="140"
+            r="58"
+            fill="#1a1a1a"
+            stroke="#0a0a0a"
+            strokeWidth="5"
+          />
+          <ellipse
+            cx="78"
+            cy="118"
+            rx="18"
+            ry="12"
+            fill="white"
+            opacity="0.9"
+            transform="rotate(-28 78 118)"
+          />
+          <ellipse
+            cx="92"
+            cy="108"
+            rx="7"
+            ry="5"
+            fill="white"
+            opacity="0.55"
+            transform="rotate(-28 92 108)"
+          />
+
+          <g
+            className={running ? "animate-fuse-spark" : "opacity-70"}
+            style={{ transformOrigin: "112px 12px" }}
+          >
             <path
-              d="M38 1 L39.5 5 L43 4 L40.5 7 L44 9 L40 9.5 L41 13.5 L38 10.5 L35 13.5 L36 9.5 L32 9 L35.5 7 L33 4 L36.5 5 Z"
-              fill="#ffb347"
-              className={running ? "animate-fuse-spark" : ""}
+              d="M112 0 L116 8 L126 6 L120 14 L130 20 L118 20 L116 30 L112 22 L108 30 L106 20 L94 20 L104 14 L98 6 L108 8 Z"
+              fill="#ff2d2d"
             />
+            <path
+              d="M112 4 L114.5 10 L122 9 L117.5 14 L124 18 L116.5 18 L115 25 L112 20 L109 25 L107.5 18 L100 18 L106.5 14 L102 9 L109.5 10 Z"
+              fill="#ffe566"
+            />
+            {running && (
+              <>
+                <circle
+                  className="animate-spark-particle"
+                  cx="126"
+                  cy="4"
+                  r="2.5"
+                  fill="#ffb347"
+                />
+                <circle
+                  className="animate-spark-particle-delay"
+                  cx="100"
+                  cy="2"
+                  r="2"
+                  fill="#ff6b3d"
+                />
+                <circle
+                  className="animate-spark-particle"
+                  cx="118"
+                  cy="-4"
+                  r="1.8"
+                  fill="#ffe566"
+                />
+              </>
+            )}
           </g>
         </svg>
-
-        {/* Cap */}
-        <div className="absolute left-1/2 top-[18%] z-10 h-4 w-6 -translate-x-1/2 rounded-t-md border-2 border-[var(--ink)] bg-[#6b7280] sm:h-5 sm:w-7" />
-
-        {/* Body */}
-        <div className="relative mt-6 h-[72%] w-[72%] rounded-[46%] border-[4px] border-[var(--ink)] bg-gradient-to-br from-[#4b5563] via-[#1f2937] to-[#0b0f14] shadow-[5px_7px_0_rgba(0,0,0,0.4)]">
-          <div className="absolute left-[16%] top-[18%] h-5 w-10 rotate-[-30deg] rounded-full bg-white/20" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-display text-2xl font-bold text-[var(--gold)] drop-shadow-[2px_2px_0_#000] sm:text-3xl">
-              BOOM
-            </span>
-          </div>
-        </div>
       </div>
 
       {!running && (

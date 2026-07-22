@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CATEGORIES } from "./categories";
 import {
-  ROUND_SECONDS,
   diceTotal,
   pickRandomCategory,
+  randomRoundSeconds,
   rollDice,
   type DicePair,
 } from "./game";
@@ -28,14 +28,25 @@ export function useKablabGame() {
   const [category, setCategory] = useState(() => pickRandomCategory(CATEGORIES));
   const [dice, setDice] = useState<DicePair>([0, 0]);
   const [hasRolled, setHasRolled] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(ROUND_SECONDS);
+  const [secondsLeft, setSecondsLeft] = useState(60);
   const [phase, setPhase] = useState<RoundPhase>("idle");
   const [isRolling, setIsRolling] = useState(false);
   const [activePlayerIndex, setActivePlayerIndex] = useState(0);
+  const [lastLoser, setLastLoser] = useState<Player | null>(null);
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const spinRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const boomTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activePlayerIndexRef = useRef(0);
+  const playersRef = useRef<Player[]>([]);
+
+  useEffect(() => {
+    activePlayerIndexRef.current = activePlayerIndex;
+  }, [activePlayerIndex]);
+
+  useEffect(() => {
+    playersRef.current = players;
+  }, [players]);
 
   const clearTimer = useCallback(() => {
     if (intervalRef.current) {
@@ -70,16 +81,29 @@ export function useKablabGame() {
   const targetCount = hasRolled ? diceTotal(dice) : null;
   const activePlayer = players[activePlayerIndex] ?? null;
 
+  const resetRoundState = useCallback(() => {
+    clearTimer();
+    clearSpin();
+    setCategory((current) => pickRandomCategory(CATEGORIES, current));
+    setDice([0, 0]);
+    setHasRolled(false);
+    setSecondsLeft(60);
+    setPhase("idle");
+    setIsRolling(false);
+    setActivePlayerIndex(0);
+  }, [clearSpin, clearTimer]);
+
   const startGame = useCallback((count: number, names: string[]) => {
     const clamped = Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, count));
     setPlayers(makePlayers(clamped, names));
     setCategory(pickRandomCategory(CATEGORIES));
     setDice([0, 0]);
     setHasRolled(false);
-    setSecondsLeft(ROUND_SECONDS);
+    setSecondsLeft(60);
     setPhase("idle");
     setIsRolling(false);
     setActivePlayerIndex(0);
+    setLastLoser(null);
     setScreen("playing");
   }, []);
 
@@ -94,7 +118,7 @@ export function useKablabGame() {
     clearSpin();
     setIsRolling(true);
     setPhase("idle");
-    setSecondsLeft(ROUND_SECONDS);
+    setSecondsLeft(60);
 
     let ticks = 0;
     spinRef.current = setInterval(() => {
@@ -111,37 +135,59 @@ export function useKablabGame() {
     }, 60);
   }, [clearSpin, isRolling, phase, screen]);
 
+  const explode = useCallback(() => {
+    clearTimer();
+    const idx = activePlayerIndexRef.current;
+    const loser = playersRef.current[idx] ?? null;
+
+    if (loser) {
+      setPlayers((current) =>
+        current.map((player, index) =>
+          index === idx ? { ...player, losses: player.losses + 1 } : player,
+        ),
+      );
+      setLastLoser({ ...loser, losses: loser.losses + 1 });
+    } else {
+      setLastLoser(null);
+    }
+
+    setPhase("idle");
+    setScreen("boom");
+  }, [clearTimer]);
+
   const startBomb = useCallback(() => {
     if (screen !== "playing") return;
     if (!hasRolled || isRolling || phase === "running") return;
     if (targetCount === 0) return;
 
     clearTimer();
-    setSecondsLeft(ROUND_SECONDS);
+    const duration = randomRoundSeconds();
+    setSecondsLeft(duration);
     setPhase("running");
     setActivePlayerIndex(0);
+    activePlayerIndexRef.current = 0;
 
+    let remaining = duration;
     intervalRef.current = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearTimer();
-          setPhase("idle");
-          setScreen("boom");
-          return 0;
-        }
-        return prev - 1;
-      });
+      remaining -= 1;
+      setSecondsLeft(remaining);
+      if (remaining <= 0) {
+        explode();
+      }
     }, 1000);
-  }, [clearTimer, hasRolled, isRolling, phase, screen, targetCount]);
+  }, [clearTimer, explode, hasRolled, isRolling, phase, screen, targetCount]);
 
   const nextPlayer = useCallback(() => {
     if (phase !== "running" || screen !== "playing" || players.length === 0) {
       return;
     }
 
-    setActivePlayerIndex((current) => (current + 1) % players.length);
+    setActivePlayerIndex((current) => {
+      const next = (current + 1) % players.length;
+      activePlayerIndexRef.current = next;
+      return next;
+    });
 
-    // Fresh dice for the next person — timer keeps running
     clearSpin();
     setIsRolling(true);
     let ticks = 0;
@@ -151,7 +197,6 @@ export function useKablabGame() {
       if (ticks >= 8) {
         clearSpin();
         let finalRoll = rollDice();
-        // Avoid a dead 0+0 turn mid-round
         while (diceTotal(finalRoll) === 0) {
           finalRoll = rollDice();
         }
@@ -162,50 +207,31 @@ export function useKablabGame() {
     }, 50);
   }, [clearSpin, phase, players.length, screen]);
 
-  const goToTally = useCallback(() => {
+  const continueAfterBoom = useCallback(() => {
     clearBoomTimeout();
-    setScreen("tally");
-  }, [clearBoomTimeout]);
+    resetRoundState();
+    setScreen("playing");
+  }, [clearBoomTimeout, resetRoundState]);
 
   useEffect(() => {
     if (screen !== "boom") return;
     boomTimeoutRef.current = setTimeout(() => {
-      setScreen("tally");
-    }, 2200);
+      continueAfterBoom();
+    }, 2800);
     return () => clearBoomTimeout();
-  }, [screen, clearBoomTimeout]);
-
-  const assignLoss = useCallback((playerId: string) => {
-    setPlayers((current) =>
-      current.map((player) =>
-        player.id === playerId
-          ? { ...player, losses: player.losses + 1 }
-          : player,
-      ),
-    );
-
-    clearTimer();
-    clearSpin();
-    setCategory((current) => pickRandomCategory(CATEGORIES, current));
-    setDice([0, 0]);
-    setHasRolled(false);
-    setSecondsLeft(ROUND_SECONDS);
-    setPhase("idle");
-    setIsRolling(false);
-    setActivePlayerIndex(0);
-    setScreen("playing");
-  }, [clearSpin, clearTimer]);
+  }, [screen, clearBoomTimeout, continueAfterBoom]);
 
   const backToSetup = useCallback(() => {
     clearTimer();
     clearSpin();
     clearBoomTimeout();
     setPlayers([]);
+    setLastLoser(null);
     setScreen("setup");
     setPhase("idle");
     setHasRolled(false);
     setDice([0, 0]);
-    setSecondsLeft(ROUND_SECONDS);
+    setSecondsLeft(60);
     setIsRolling(false);
     setActivePlayerIndex(0);
   }, [clearBoomTimeout, clearSpin, clearTimer]);
@@ -215,12 +241,15 @@ export function useKablabGame() {
     players,
     activePlayer,
     activePlayerIndex,
+    lastLoser,
     category,
     dice,
     hasRolled,
     isRolling,
     phase,
     targetCount,
+    // kept internal — not shown in UI (randomized fuse)
+    secondsLeft,
     minPlayers: MIN_PLAYERS,
     maxPlayers: MAX_PLAYERS,
     startGame,
@@ -228,8 +257,7 @@ export function useKablabGame() {
     roll,
     startBomb,
     nextPlayer,
-    goToTally,
-    assignLoss,
+    continueAfterBoom,
     backToSetup,
   };
 }
