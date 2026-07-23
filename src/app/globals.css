@@ -243,3 +243,27 @@ body::before {
 .animate-burst-shard {
   animation: burst-shard 0.9s ease-out both;
 }
+
+@keyframes guide-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(240, 180, 41, 0.15),
+      0 0 0 2px rgba(240, 180, 41, 0.55);
+  }
+  50% {
+    box-shadow:
+      0 0 0 8px rgba(240, 180, 41, 0),
+      0 0 0 3px rgba(240, 180, 41, 0.85);
+  }
+}
+
+.guide-highlight {
+  animation: guide-breathe 2s ease-in-out infinite;
+  border-color: rgba(240, 180, 41, 0.9) !important;
+}
+
+.guide-highlight-strong {
+  animation: guide-breathe 1.4s ease-in-out infinite;
+  filter: brightness(1.05);
+}

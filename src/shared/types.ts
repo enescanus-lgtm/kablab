@@ -4,6 +4,9 @@ export type Player = {
   losses: number;
 };
 
-export type AppScreen = "setup" | "playing" | "boom" | "tally";
+export type AppScreen = "tutorial" | "setup" | "playing" | "boom";
 
 export type RoundPhase = "idle" | "ready" | "running";
+
+/** What the UI should gently highlight next */
+export type GuideTarget = "category" | "dice" | "bomb" | "next" | null;

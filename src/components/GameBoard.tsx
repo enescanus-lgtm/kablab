@@ -4,10 +4,15 @@ import { Bomb } from "@/components/Bomb";
 import { BoomBubble } from "@/components/BoomBubble";
 import { Die } from "@/components/Die";
 import { SetupScreen } from "@/components/SetupScreen";
+import { TutorialScreen } from "@/components/TutorialScreen";
 import { useKablabGame } from "@/shared/useKablabGame";
 
 export function GameBoard() {
   const game = useKablabGame();
+
+  if (game.screen === "tutorial") {
+    return <TutorialScreen onDone={game.finishTutorial} />;
+  }
 
   if (game.screen === "setup") {
     return (
@@ -22,6 +27,7 @@ export function GameBoard() {
   const canLightBomb =
     game.hasRolled && !game.isRolling && (game.targetCount ?? 0) > 0;
   const isRunning = game.phase === "running";
+  const guide = game.guideTarget;
 
   return (
     <>
@@ -74,11 +80,11 @@ export function GameBoard() {
         </header>
 
         {isRunning && game.activePlayer && (
-          <div className="mb-4 animate-bounce-in rounded-[1.5rem] border-[4px] border-[var(--ink)] bg-[var(--gold)] px-4 py-4 text-center shadow-[5px_6px_0_rgba(0,0,0,0.3)] sm:mb-5 sm:py-5">
-            <p className="text-xs font-extrabold uppercase tracking-[0.25em] text-[var(--ink)]/70 sm:text-sm">
+          <div className="mb-3 rounded-2xl border-[3px] border-[var(--ink)] bg-[var(--gold)] px-3 py-2.5 text-center shadow-[3px_4px_0_rgba(0,0,0,0.25)] sm:mb-4 sm:px-4 sm:py-3">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[var(--ink)]/65 sm:text-xs">
               Sıra
             </p>
-            <p className="font-display mt-1 text-3xl font-bold text-[var(--ink)] sm:text-5xl">
+            <p className="font-display text-xl font-bold text-[var(--ink)] sm:text-2xl">
               {game.activePlayer.name}
             </p>
           </div>
@@ -89,20 +95,30 @@ export function GameBoard() {
           onClick={game.changeCategory}
           disabled={isRunning}
           aria-label="Kategoriyi değiştir"
-          className="animate-bounce-in relative mb-4 overflow-hidden rounded-[1.5rem] border-[3px] border-[var(--ink)] bg-[var(--cream)] px-4 py-5 text-center text-[var(--ink)] shadow-[6px_8px_0_rgba(0,0,0,0.28)] transition enabled:active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-80 sm:mb-6 sm:rounded-[1.75rem] sm:px-5 sm:py-7"
+          className={[
+            "animate-bounce-in relative mb-4 overflow-hidden rounded-[1.5rem] border-[3px] border-[var(--ink)] bg-[var(--cream)] px-4 py-5 text-center text-[var(--ink)] shadow-[6px_8px_0_rgba(0,0,0,0.28)] transition enabled:active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-80 sm:mb-6 sm:rounded-[1.75rem] sm:px-5 sm:py-7",
+            guide === "category" ? "guide-highlight" : "",
+          ].join(" ")}
           key={game.category}
         >
           <div className="pointer-events-none absolute -left-6 -top-6 h-16 w-16 rounded-full bg-[var(--gold)]/30 sm:h-20 sm:w-20" />
           <div className="pointer-events-none absolute -bottom-8 -right-4 h-20 w-20 rounded-full bg-[var(--sky)]/25 sm:h-24 sm:w-24" />
           <p className="relative text-[10px] font-extrabold uppercase tracking-[0.25em] text-[var(--wood)] sm:text-xs">
-            Kategori · dokun = değiştir
+            {guide === "category"
+              ? "1 · Kategori — dokun veya atla"
+              : "Kategori · dokun = değiştir"}
           </p>
           <h2 className="font-display relative mt-1 text-2xl font-bold leading-tight sm:mt-2 sm:text-4xl">
             {game.category}
           </h2>
         </button>
 
-        <div className="mb-4 flex w-full flex-col items-center gap-3 rounded-[1.5rem] border-[3px] border-dashed border-[var(--cream)]/35 bg-black/15 px-3 py-4 sm:mb-6 sm:gap-4 sm:py-5">
+        <div
+          className={[
+            "mb-4 flex w-full flex-col items-center gap-3 rounded-[1.5rem] border-[3px] border-dashed border-[var(--cream)]/35 bg-black/15 px-3 py-4 sm:mb-6 sm:gap-4 sm:py-5",
+            guide === "dice" || guide === "next" ? "guide-highlight" : "",
+          ].join(" ")}
+        >
           <button
             type="button"
             onClick={game.roll}
@@ -128,7 +144,9 @@ export function GameBoard() {
               {game.isRolling
                 ? "Zarlar dönüyor…"
                 : game.targetCount === null
-                  ? "Zarlara dokun"
+                  ? guide === "dice"
+                    ? "2 · Zarlara dokun"
+                    : "Zarlara dokun"
                   : game.targetCount === 0
                     ? "0 — tekrar dokun"
                     : `${game.targetCount} şey söyle!`}
@@ -140,14 +158,27 @@ export function GameBoard() {
               type="button"
               onClick={game.nextPlayer}
               disabled={game.isRolling}
-              className="font-display w-full max-w-sm rounded-2xl border-[3px] border-[var(--ink)] bg-[var(--coral)] px-4 py-3.5 text-lg font-bold text-white shadow-[4px_5px_0_rgba(0,0,0,0.3)] transition enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5 disabled:opacity-60 sm:text-xl"
+              className={[
+                "font-display w-full max-w-sm rounded-2xl border-[3px] border-[var(--ink)] bg-[var(--coral)] px-4 py-3.5 text-lg font-bold text-white shadow-[4px_5px_0_rgba(0,0,0,0.3)] transition enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5 disabled:opacity-60 sm:text-xl",
+                guide === "next" ? "guide-highlight-strong" : "",
+              ].join(" ")}
             >
               Bitti! — Sıradaki
             </button>
           )}
         </div>
 
-        <section className="mt-auto flex flex-1 flex-col items-center justify-center pb-4 pt-2">
+        <section
+          className={[
+            "mt-auto flex flex-1 flex-col items-center justify-center rounded-[1.5rem] pb-4 pt-2",
+            guide === "bomb" ? "guide-highlight px-3 py-3" : "",
+          ].join(" ")}
+        >
+          {guide === "bomb" && (
+            <p className="mb-2 text-center text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--gold)]">
+              3 · Bombaya dokun
+            </p>
+          )}
           <Bomb
             running={isRunning}
             disabled={!canLightBomb}

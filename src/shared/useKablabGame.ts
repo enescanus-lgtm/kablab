@@ -9,7 +9,7 @@ import {
   rollDice,
   type DicePair,
 } from "./game";
-import type { AppScreen, Player, RoundPhase } from "./types";
+import type { AppScreen, GuideTarget, Player, RoundPhase } from "./types";
 
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 8;
@@ -23,7 +23,7 @@ function makePlayers(count: number, names: string[]): Player[] {
 }
 
 export function useKablabGame() {
-  const [screen, setScreen] = useState<AppScreen>("setup");
+  const [screen, setScreen] = useState<AppScreen>("tutorial");
   const [players, setPlayers] = useState<Player[]>([]);
   const [category, setCategory] = useState(() => pickRandomCategory(CATEGORIES));
   const [dice, setDice] = useState<DicePair>([0, 0]);
@@ -33,6 +33,7 @@ export function useKablabGame() {
   const [isRolling, setIsRolling] = useState(false);
   const [activePlayerIndex, setActivePlayerIndex] = useState(0);
   const [lastLoser, setLastLoser] = useState<Player | null>(null);
+  const [touchedCategory, setTouchedCategory] = useState(false);
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const spinRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -81,6 +82,17 @@ export function useKablabGame() {
   const targetCount = hasRolled ? diceTotal(dice) : null;
   const activePlayer = players[activePlayerIndex] ?? null;
 
+  const guideTarget: GuideTarget =
+    screen !== "playing"
+      ? null
+      : phase === "running"
+        ? "next"
+        : !touchedCategory && !hasRolled
+          ? "category"
+          : !hasRolled || isRolling || targetCount === 0
+            ? "dice"
+            : "bomb";
+
   const resetRoundState = useCallback(() => {
     clearTimer();
     clearSpin();
@@ -91,7 +103,12 @@ export function useKablabGame() {
     setPhase("idle");
     setIsRolling(false);
     setActivePlayerIndex(0);
+    setTouchedCategory(false);
   }, [clearSpin, clearTimer]);
+
+  const finishTutorial = useCallback(() => {
+    setScreen("setup");
+  }, []);
 
   const startGame = useCallback((count: number, names: string[]) => {
     const clamped = Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, count));
@@ -104,11 +121,13 @@ export function useKablabGame() {
     setIsRolling(false);
     setActivePlayerIndex(0);
     setLastLoser(null);
+    setTouchedCategory(false);
     setScreen("playing");
   }, []);
 
   const changeCategory = useCallback(() => {
     if (phase === "running" || screen !== "playing") return;
+    setTouchedCategory(true);
     setCategory((current) => pickRandomCategory(CATEGORIES, current));
   }, [phase, screen]);
 
@@ -116,6 +135,7 @@ export function useKablabGame() {
     if (isRolling || phase === "running" || screen !== "playing") return;
 
     clearSpin();
+    setTouchedCategory(true);
     setIsRolling(true);
     setPhase("idle");
     setSecondsLeft(60);
@@ -234,6 +254,7 @@ export function useKablabGame() {
     setSecondsLeft(60);
     setIsRolling(false);
     setActivePlayerIndex(0);
+    setTouchedCategory(false);
   }, [clearBoomTimeout, clearSpin, clearTimer]);
 
   return {
@@ -248,10 +269,11 @@ export function useKablabGame() {
     isRolling,
     phase,
     targetCount,
-    // kept internal — not shown in UI (randomized fuse)
+    guideTarget,
     secondsLeft,
     minPlayers: MIN_PLAYERS,
     maxPlayers: MAX_PLAYERS,
+    finishTutorial,
     startGame,
     changeCategory,
     roll,

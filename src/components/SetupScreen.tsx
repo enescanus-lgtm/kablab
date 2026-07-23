@@ -11,7 +11,7 @@ type SetupScreenProps = {
 export function SetupScreen({ minPlayers, maxPlayers, onStart }: SetupScreenProps) {
   const [count, setCount] = useState(minPlayers);
   const [names, setNames] = useState<string[]>(() =>
-    Array.from({ length: maxPlayers }, (_, i) => `Oyuncu ${i + 1}`),
+    Array.from({ length: maxPlayers }, () => ""),
   );
 
   const visibleNames = useMemo(() => names.slice(0, count), [names, count]);
@@ -21,6 +21,16 @@ export function SetupScreen({ minPlayers, maxPlayers, onStart }: SetupScreenProp
     setNames((current) => {
       const next = [...current];
       next[index] = value;
+      return next;
+    });
+  }
+
+  function handleFocus(index: number) {
+    const defaultLabel = `Oyuncu ${index + 1}`;
+    setNames((current) => {
+      if (current[index] !== defaultLabel) return current;
+      const next = [...current];
+      next[index] = "";
       return next;
     });
   }
@@ -43,7 +53,7 @@ export function SetupScreen({ minPlayers, maxPlayers, onStart }: SetupScreenProp
         <p className="mb-3 text-center text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--wood)]">
           Kaç kişi?
         </p>
-        <div className="mb-5 flex flex-wrap justify-center gap-2">
+        <div className="mb-5 flex flex-wrap justify-center gap-1.5 sm:gap-2">
           {Array.from({ length: maxPlayers - minPlayers + 1 }, (_, i) => {
             const value = minPlayers + i;
             const active = value === count;
@@ -53,7 +63,7 @@ export function SetupScreen({ minPlayers, maxPlayers, onStart }: SetupScreenProp
                 type="button"
                 onClick={() => setCount(value)}
                 className={[
-                  "font-display h-12 w-12 rounded-xl border-[3px] border-[var(--ink)] text-xl font-bold shadow-[3px_3px_0_rgba(0,0,0,0.2)] transition active:translate-y-0.5 sm:h-14 sm:w-14 sm:text-2xl",
+                  "font-display h-9 w-9 rounded-lg border-[2.5px] border-[var(--ink)] text-base font-bold shadow-[2px_2px_0_rgba(0,0,0,0.18)] transition active:translate-y-0.5 sm:h-10 sm:w-10 sm:text-lg",
                   active
                     ? "bg-[var(--gold)] text-[var(--ink)]"
                     : "bg-white text-[var(--ink)] hover:bg-[var(--gold)]/40",
@@ -74,6 +84,7 @@ export function SetupScreen({ minPlayers, maxPlayers, onStart }: SetupScreenProp
               <input
                 value={name}
                 onChange={(event) => updateName(index, event.target.value)}
+                onFocus={() => handleFocus(index)}
                 maxLength={18}
                 className="w-full rounded-xl border-[3px] border-[var(--ink)] bg-white px-3 py-3 text-base font-bold outline-none ring-[var(--sky)] focus:ring-2 sm:text-lg"
                 placeholder={`Oyuncu ${index + 1}`}
@@ -85,7 +96,14 @@ export function SetupScreen({ minPlayers, maxPlayers, onStart }: SetupScreenProp
         <button
           type="button"
           disabled={!canStart}
-          onClick={() => onStart(count, names.slice(0, count))}
+          onClick={() =>
+            onStart(
+              count,
+              names
+                .slice(0, count)
+                .map((name, index) => name.trim() || `Oyuncu ${index + 1}`),
+            )
+          }
           className="font-display mt-5 w-full rounded-2xl border-[3px] border-[var(--ink)] bg-[var(--coral)] px-4 py-4 text-xl font-bold text-white shadow-[4px_5px_0_rgba(0,0,0,0.3)] transition enabled:hover:-translate-y-0.5 enabled:active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Başla!
