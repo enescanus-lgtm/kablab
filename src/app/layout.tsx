@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { Providers } from "@/components/Providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Kablab — Kategori Oyunu",
+  title: "Kablab — Category Party Game",
   description:
-    "Zar at, kategoriyi gör ve süre dolmadan o kadar şey söyle! Eğlenceli Türk parti oyunu.",
+    "Roll the dice, see the category, and name that many things before the bomb blows!",
 };
 
 export default function RootLayout({
@@ -14,7 +15,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr">
-      <body>{children}</body>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

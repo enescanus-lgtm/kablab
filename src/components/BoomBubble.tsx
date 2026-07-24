@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/shared/i18n";
+
 type BoomBubbleProps = {
   loserName?: string | null;
   onContinue: () => void;
@@ -8,12 +10,14 @@ type BoomBubbleProps = {
 const SHARDS = Array.from({ length: 12 }, (_, i) => i * 30);
 
 export function BoomBubble({ loserName, onContinue }: BoomBubbleProps) {
+  const { t } = useLanguage();
+
   return (
     <button
       type="button"
       onClick={onContinue}
       className="fixed inset-0 z-50 flex min-h-dvh w-full cursor-pointer items-center justify-center bg-[radial-gradient(circle_at_center,#ff6b4a_0%,#c81e1e_45%,#1a1208_100%)] px-4"
-      aria-label="Kablab! Devam etmek için dokun"
+      aria-label={t.boomAria}
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {SHARDS.map((deg, i) => (
@@ -44,17 +48,17 @@ export function BoomBubble({ loserName, onContinue }: BoomBubbleProps) {
             </p>
             {loserName ? (
               <p className="mt-3 font-display text-xl font-bold text-[var(--coral)] sm:text-2xl">
-                {loserName} kaybetti!
+                {t.loser(loserName)}
               </p>
             ) : (
               <p className="mt-2 text-[10px] font-extrabold uppercase tracking-[0.25em] text-[var(--coral)] sm:mt-3 sm:text-sm">
-                Boom · Patladı
+                {t.boomSub}
               </p>
             )}
           </div>
         </div>
         <p className="mt-6 text-center text-sm font-bold text-white/85">
-          Çizik eklendi · dokunarak devam
+          {t.boomContinue}
         </p>
       </div>
     </button>

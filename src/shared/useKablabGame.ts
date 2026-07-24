@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CATEGORIES } from "./categories";
+import { CATEGORIES, type CategoryItem } from "./categories";
 import {
   diceTotal,
   pickRandomCategory,
@@ -17,7 +17,7 @@ const MAX_PLAYERS = 8;
 function makePlayers(count: number, names: string[]): Player[] {
   return Array.from({ length: count }, (_, index) => ({
     id: `p-${index + 1}`,
-    name: names[index]?.trim() || `Oyuncu ${index + 1}`,
+    name: names[index]?.trim() || `Player ${index + 1}`,
     losses: 0,
   }));
 }
@@ -25,7 +25,9 @@ function makePlayers(count: number, names: string[]): Player[] {
 export function useKablabGame() {
   const [screen, setScreen] = useState<AppScreen>("tutorial");
   const [players, setPlayers] = useState<Player[]>([]);
-  const [category, setCategory] = useState(() => pickRandomCategory(CATEGORIES));
+  const [category, setCategory] = useState<CategoryItem>(() =>
+    pickRandomCategory(CATEGORIES),
+  );
   const [dice, setDice] = useState<DicePair>([0, 0]);
   const [hasRolled, setHasRolled] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(60);

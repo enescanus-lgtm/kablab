@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/shared/i18n";
+
 type BombProps = {
   running: boolean;
   disabled?: boolean;
@@ -7,12 +9,14 @@ type BombProps = {
 };
 
 export function Bomb({ running, disabled, onStart }: BombProps) {
+  const { t } = useLanguage();
+
   return (
     <button
       type="button"
       onClick={onStart}
       disabled={disabled || running}
-      aria-label={running ? "Bomba yanıyor" : "Bombayı başlat"}
+      aria-label={running ? t.bombRunningAria : t.bombStartAria}
       className={[
         "group relative mx-auto flex w-full max-w-[280px] flex-col items-center disabled:cursor-default",
         !running && !disabled ? "cursor-pointer" : "",
@@ -130,16 +134,16 @@ export function Bomb({ running, disabled, onStart }: BombProps) {
 
       {!running && (
         <span className="mt-1 rounded-full border-2 border-[var(--ink)] bg-[var(--cream)] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[var(--ink)] sm:text-xs">
-          {disabled ? "Önce zar at" : "Dokun — yak"}
+          {disabled ? t.bombNeedDice : t.bombTapLight}
         </span>
       )}
 
       <p className="mt-3 text-center text-xs font-bold text-[var(--cream)]/75 sm:text-sm">
         {running
-          ? "Fitil yanıyor… acele et!"
+          ? t.bombFuseHint
           : disabled
-            ? "Zarlara dokun, sonra bombayı yak"
-            : "Bombaya dokun — başlasın"}
+            ? t.bombRollThen
+            : t.bombTapStart}
       </p>
     </button>
   );

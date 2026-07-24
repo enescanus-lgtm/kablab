@@ -1,42 +1,28 @@
 "use client";
 
 import { useState } from "react";
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { useLanguage } from "@/shared/i18n";
 
 type TutorialScreenProps = {
   onDone: () => void;
 };
 
-const PAGES = [
-  {
-    eyebrow: "Nasıl oynanır?",
-    title: "Kategori + zar",
-    body: "Rastgele bir kategori gelir. Zarlara dokun — iki zarın toplamı, o kategoriden kaç şey söylemen gerektiğini gösterir.",
-    example: "Örnek: 1 + 2 ve Meyveler → elma, muz, şeftali",
-  },
-  {
-    eyebrow: "Sonra ne?",
-    title: "Bombayı yak",
-    body: "Sıra sende: isimleri söyle, sonra “Bitti! — Sıradaki” ile geç. Fitil 30–60 sn arası rastgele yanar — kimde patlarsa o kaybeder.",
-    example: "Süre görünmez. Acele et, ama panik yapma!",
-  },
-  {
-    eyebrow: "Dokunarak oyna",
-    title: "Sıra böyle",
-    body: "1) İstersen kategoriyi değiştir  2) Zar at  3) Bombayı yak  4) Tur sırasında sırayı geç. Altın ışıltı bir sonraki dokunuşu gösterir.",
-    example: "Hazırsan oyuncu kurulumuna geçelim.",
-  },
-] as const;
-
 export function TutorialScreen({ onDone }: TutorialScreenProps) {
+  const { t } = useLanguage();
   const [page, setPage] = useState(0);
-  const current = PAGES[page];
-  const isLast = page === PAGES.length - 1;
+  const pages = t.tutorialPages;
+  const current = pages[page];
+  const isLast = page === pages.length - 1;
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 py-8 sm:px-6">
+      <div className="mb-4 flex justify-end">
+        <LanguageToggle />
+      </div>
       <header className="mb-6 text-center">
         <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.35em] text-[var(--gold)]">
-          Parti Oyunu
+          {t.partyGame}
         </p>
         <h1 className="font-display text-5xl font-bold text-[var(--cream)] drop-shadow-[3px_4px_0_rgba(0,0,0,0.35)] sm:text-6xl">
           KABLAB
@@ -58,7 +44,7 @@ export function TutorialScreen({ onDone }: TutorialScreenProps) {
         </p>
 
         <div className="mt-5 flex items-center justify-center gap-2">
-          {PAGES.map((_, index) => (
+          {pages.map((_, index) => (
             <span
               key={index}
               className={[
@@ -78,7 +64,7 @@ export function TutorialScreen({ onDone }: TutorialScreenProps) {
               onClick={() => setPage((p) => p - 1)}
               className="font-display flex-1 rounded-2xl border-[3px] border-[var(--ink)] bg-white px-4 py-3 text-lg font-bold shadow-[3px_4px_0_rgba(0,0,0,0.2)]"
             >
-              Geri
+              {t.back}
             </button>
           )}
           <button
@@ -86,7 +72,7 @@ export function TutorialScreen({ onDone }: TutorialScreenProps) {
             onClick={() => (isLast ? onDone() : setPage((p) => p + 1))}
             className="font-display flex-[2] rounded-2xl border-[3px] border-[var(--ink)] bg-[var(--coral)] px-4 py-3 text-lg font-bold text-white shadow-[3px_4px_0_rgba(0,0,0,0.25)]"
           >
-            {isLast ? "Oyuncuları kur" : "İleri"}
+            {isLast ? t.setupPlayers : t.next}
           </button>
         </div>
 
@@ -96,7 +82,7 @@ export function TutorialScreen({ onDone }: TutorialScreenProps) {
             onClick={onDone}
             className="mt-3 w-full text-center text-sm font-bold text-[var(--ink)]/50 underline-offset-2 hover:underline"
           >
-            Atla
+            {t.skip}
           </button>
         )}
       </section>

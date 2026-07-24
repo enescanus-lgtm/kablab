@@ -41,3 +41,6 @@ mobile/.expo/
 mobile/dist/
 *.apk
 *.aab
+# large source audio (copied into public/audio)
+/Lounge at Midnight.mp3
+/The Final Question.mp3

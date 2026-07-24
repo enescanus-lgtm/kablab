@@ -1,14 +1,27 @@
 "use client";
 
+import { useState } from "react";
 import { Bomb } from "@/components/Bomb";
 import { BoomBubble } from "@/components/BoomBubble";
 import { Die } from "@/components/Die";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { SetupScreen } from "@/components/SetupScreen";
 import { TutorialScreen } from "@/components/TutorialScreen";
+import { categoryLabel } from "@/shared/categories";
+import { useLanguage } from "@/shared/i18n";
+import { useGameAudio } from "@/shared/useGameAudio";
 import { useKablabGame } from "@/shared/useKablabGame";
 
 export function GameBoard() {
   const game = useKablabGame();
+  const { locale, t } = useLanguage();
+  const [muted, setMuted] = useState(false);
+
+  useGameAudio({
+    screen: game.screen,
+    phase: game.phase,
+    muted,
+  });
 
   if (game.screen === "tutorial") {
     return <TutorialScreen onDone={game.finishTutorial} />;
@@ -46,16 +59,28 @@ export function GameBoard() {
                 KABLAB
               </h1>
               <p className="mt-1 text-xs font-semibold text-[var(--cream)]/75 sm:text-sm">
-                Dokunarak oyna
+                {t.tapToPlay}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={game.backToSetup}
-              className="rounded-full border-2 border-[var(--cream)]/40 px-3 py-1 text-xs font-bold text-[var(--cream)]/70 hover:bg-white/10"
-            >
-              Yeni oyun
-            </button>
+            <div className="flex flex-col items-end gap-2">
+              <LanguageToggle />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMuted((m) => !m)}
+                  className="rounded-full border-2 border-[var(--cream)]/40 px-3 py-1 text-xs font-bold text-[var(--cream)]/70 hover:bg-white/10"
+                >
+                  {muted ? t.unmute : t.mute}
+                </button>
+                <button
+                  type="button"
+                  onClick={game.backToSetup}
+                  className="rounded-full border-2 border-[var(--cream)]/40 px-3 py-1 text-xs font-bold text-[var(--cream)]/70 hover:bg-white/10"
+                >
+                  {t.newGame}
+                </button>
+              </div>
+            </div>
           </div>
 
           <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
@@ -82,7 +107,7 @@ export function GameBoard() {
         {isRunning && game.activePlayer && (
           <div className="mb-3 rounded-2xl border-[3px] border-[var(--ink)] bg-[var(--gold)] px-3 py-2.5 text-center shadow-[3px_4px_0_rgba(0,0,0,0.25)] sm:mb-4 sm:px-4 sm:py-3">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[var(--ink)]/65 sm:text-xs">
-              Sıra
+              {t.turn}
             </p>
             <p className="font-display text-xl font-bold text-[var(--ink)] sm:text-2xl">
               {game.activePlayer.name}
@@ -94,22 +119,20 @@ export function GameBoard() {
           type="button"
           onClick={game.changeCategory}
           disabled={isRunning}
-          aria-label="Kategoriyi değiştir"
+          aria-label={t.categoryTap}
           className={[
             "animate-bounce-in relative mb-4 overflow-hidden rounded-[1.5rem] border-[3px] border-[var(--ink)] bg-[var(--cream)] px-4 py-5 text-center text-[var(--ink)] shadow-[6px_8px_0_rgba(0,0,0,0.28)] transition enabled:active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-80 sm:mb-6 sm:rounded-[1.75rem] sm:px-5 sm:py-7",
             guide === "category" ? "guide-highlight" : "",
           ].join(" ")}
-          key={game.category}
+          key={`${game.category.tr}-${locale}`}
         >
           <div className="pointer-events-none absolute -left-6 -top-6 h-16 w-16 rounded-full bg-[var(--gold)]/30 sm:h-20 sm:w-20" />
           <div className="pointer-events-none absolute -bottom-8 -right-4 h-20 w-20 rounded-full bg-[var(--sky)]/25 sm:h-24 sm:w-24" />
           <p className="relative text-[10px] font-extrabold uppercase tracking-[0.25em] text-[var(--wood)] sm:text-xs">
-            {guide === "category"
-              ? "1 · Kategori — dokun veya atla"
-              : "Kategori · dokun = değiştir"}
+            {guide === "category" ? t.categoryGuide : t.categoryTap}
           </p>
           <h2 className="font-display relative mt-1 text-2xl font-bold leading-tight sm:mt-2 sm:text-4xl">
-            {game.category}
+            {categoryLabel(game.category, locale)}
           </h2>
         </button>
 
@@ -123,15 +146,15 @@ export function GameBoard() {
             type="button"
             onClick={game.roll}
             disabled={game.isRolling || isRunning}
-            aria-label="Zar at"
+            aria-label={t.tapDice}
             className="flex w-full flex-col items-center gap-3 transition enabled:hover:opacity-90 enabled:active:scale-[0.99] disabled:cursor-not-allowed"
           >
             <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8">
-              <Die value={game.dice[0]} rolling={game.isRolling} label="Zar 1" />
+              <Die value={game.dice[0]} rolling={game.isRolling} label={t.die1} />
               <div className="font-display text-3xl font-bold text-[var(--gold)] drop-shadow-[2px_2px_0_rgba(0,0,0,0.3)] sm:text-4xl">
                 +
               </div>
-              <Die value={game.dice[1]} rolling={game.isRolling} label="Zar 2" />
+              <Die value={game.dice[1]} rolling={game.isRolling} label={t.die2} />
             </div>
             <div
               className={[
@@ -142,14 +165,14 @@ export function GameBoard() {
               ].join(" ")}
             >
               {game.isRolling
-                ? "Zarlar dönüyor…"
+                ? t.diceRolling
                 : game.targetCount === null
                   ? guide === "dice"
-                    ? "2 · Zarlara dokun"
-                    : "Zarlara dokun"
+                    ? t.tapDiceGuide
+                    : t.tapDice
                   : game.targetCount === 0
-                    ? "0 — tekrar dokun"
-                    : `${game.targetCount} şey söyle!`}
+                    ? t.zeroReroll
+                    : t.sayThings(game.targetCount)}
             </div>
           </button>
 
@@ -163,7 +186,7 @@ export function GameBoard() {
                 guide === "next" ? "guide-highlight-strong" : "",
               ].join(" ")}
             >
-              Bitti! — Sıradaki
+              {t.doneNext}
             </button>
           )}
         </div>
@@ -176,7 +199,7 @@ export function GameBoard() {
         >
           {guide === "bomb" && (
             <p className="mb-2 text-center text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--gold)]">
-              3 · Bombaya dokun
+              {t.bombGuide}
             </p>
           )}
           <Bomb
